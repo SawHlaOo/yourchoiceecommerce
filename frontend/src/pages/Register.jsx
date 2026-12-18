@@ -5,6 +5,9 @@ import { authApi } from '../api/authApi';
 import { useApp } from '../appContext';
 import { Alert, Button, Card, Field } from '../components/ui';
 
+const usernamePattern = /^[A-Za-z0-9._-]+$/;
+const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\p{L}\p{N}\s])(?!.*\p{Cc})[\s\S]{8,128}$/u;
+
 export default function Register() {
   const { setUser } = useApp();
   const navigate = useNavigate();
@@ -26,9 +29,9 @@ export default function Register() {
     {error ? <Alert severity="error" className="mt-4">{error}</Alert> : null}
     <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
       <Field label="Name" autoComplete="name" {...register('name', { required: 'Name is required' })} error={errors.name?.message} />
-      <Field label="Username" autoComplete="username" {...register('username', { required: 'Username is required', minLength: { value: 3, message: 'Username must be at least 3 characters' } })} error={errors.username?.message} />
-      <Field label="Email" type="email" autoComplete="email" {...register('email', { required: 'Email is required' })} error={errors.email?.message} />
-      <Field label="Password" type="password" autoComplete="new-password" {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Password must be at least 6 characters' } })} error={errors.password?.message} />
+      <Field label="Username" autoComplete="username" maxLength={30} {...register('username', { required: 'Username is required', minLength: { value: 3, message: 'Username must be at least 3 characters' }, maxLength: { value: 30, message: 'Username must be at most 30 characters' }, pattern: { value: usernamePattern, message: 'Use only letters, numbers, periods, underscores, and hyphens' } })} error={errors.username?.message} />
+      <Field label="Email" type="email" autoComplete="email" maxLength={254} {...register('email', { required: 'Email is required', maxLength: { value: 254, message: 'Email must be at most 254 characters' } })} error={errors.email?.message} />
+      <Field label="Password" type="password" autoComplete="new-password" maxLength={128} {...register('password', { required: 'Password is required', minLength: { value: 8, message: 'Password must be at least 8 characters' }, maxLength: { value: 128, message: 'Password must be at most 128 characters' }, pattern: { value: passwordPattern, message: 'Use at least 8 characters with uppercase and lowercase letters, a number, and a symbol' } })} error={errors.password?.message} />
       <Button type="submit" className="w-full" disabled={isSubmitting}>{isSubmitting ? 'Creating…' : 'Create account'}</Button>
     </form>
   </Card></div>;
