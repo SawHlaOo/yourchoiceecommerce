@@ -3,6 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import AppRouter from './AppRouter';
 import { authApi } from './api/authApi';
 import { AppContext, queryClient } from './appContext';
+import NetworkStatusIndicator from './components/NetworkStatusIndicator';
+import { ToastProvider } from './components/ToastProvider';
 
 const THEME_MODE_KEY = 'theme-mode';
 
@@ -44,10 +46,15 @@ export default function AppProvider() {
       if (nextUser) {
         localStorage.setItem('user', JSON.stringify(nextUser));
       }
-    } catch {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      setUser(null);
+    } catch (error) {
+      if (error?.status === 401) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+        window.dispatchEvent(new CustomEvent('digitalshop:toast', { detail: { message: 'Your session has expired. Please sign in again.', type: 'info' } }));
+      } else {
+        window.dispatchEvent(new CustomEvent('digitalshop:toast', { detail: { message: error?.message || 'Unable to verify your session right now.', type: 'error' } }));
+      }
     }
   }, []);
 
@@ -72,7 +79,17 @@ export default function AppProvider() {
     };
 
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    const handleSessionExpired = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null);
+      window.dispatchEvent(new CustomEvent('digitalshop:toast', { detail: { message: 'Your session has expired. Please sign in again.', type: 'info' } }));
+    };
+    window.addEventListener('digitalshop:session-expired', handleSessionExpired);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('digitalshop:session-expired', handleSessionExpired);
+    };
   }, []);
 
   useEffect(() => {
@@ -85,7 +102,10 @@ export default function AppProvider() {
   return (
     <AppContext.Provider value={{ mode, setMode, openDrawer, setOpenDrawer, user, setUser, syncUser }}>
       <QueryClientProvider client={queryClient}>
-        <AppRouter />
+        <ToastProvider>
+          <NetworkStatusIndicator />
+          <AppRouter />
+        </ToastProvider>
       </QueryClientProvider>
     </AppContext.Provider>
   );

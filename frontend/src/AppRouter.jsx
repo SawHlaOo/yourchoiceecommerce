@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider, useLocation } from 'react-router';
 import { lazy, Suspense } from 'react';
-import { Spinner } from './components/ui';
+import { SkeletonLoader } from './components/ui';
 import App from './App';
 import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -16,7 +16,7 @@ const WishlistAccess = lazy(() => import('./pages/WishlistAccess'));
 
 function page(Component, key) {
   return (
-    <Suspense fallback={<div className="flex justify-center py-16"><Spinner label="Loading page" /></div>}>
+    <Suspense fallback={<div className="mx-auto max-w-7xl py-10"><SkeletonLoader lines={4} /></div>}>
       <Component key={key} />
     </Suspense>
   );

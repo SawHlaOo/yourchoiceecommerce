@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router';
 import { productApi } from '../api/productApi';
-import { Alert, Button, Card, Spinner } from '../components/ui';
+import { Button, Card, EmptyState, ErrorState } from '../components/ui';
 import { getTelegramProductUrl } from '../utils/telegram';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80';
@@ -13,7 +13,7 @@ export default function ProductCardDetail() {
   const [failed, setFailed] = useState(false);
   const identifier = decodeURIComponent((slug || id || '').trim());
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['product', identifier],
     queryFn: () => productApi.getProduct(identifier),
     select: (response) => response?.data ?? response ?? null,
@@ -29,19 +29,19 @@ export default function ProductCardDetail() {
   const available = data?.isActive !== false;
 
   if (isLoading) {
-    return <div className="flex justify-center py-16"><Spinner /></div>;
+    return <div className="mx-auto max-w-5xl py-8" role="status" aria-label="Loading product"><Card className="grid animate-pulse gap-6 p-5 md:grid-cols-2"><div className="h-80 rounded-2xl bg-slate-200 dark:bg-slate-700" /><div className="space-y-5"><div className="h-8 w-3/4 rounded bg-slate-200 dark:bg-slate-700" /><div className="h-5 w-1/3 rounded bg-slate-200 dark:bg-slate-700" /><div className="h-12 rounded bg-slate-200 dark:bg-slate-700" /><div className="h-32 rounded bg-slate-200 dark:bg-slate-700" /></div></Card></div>;
   }
 
   if (error) {
-    return <div className="mx-auto max-w-3xl py-8"><Alert severity="error">{error?.message || 'Unable to load this product right now.'}</Alert><div className="mt-4"><Button variant="outline" onClick={() => navigate('/')}>Back to catalog</Button></div></div>;
+    return <div className="mx-auto max-w-3xl py-8"><ErrorState message={error?.message || 'Unable to load this product right now.'} onRetry={() => refetch()} /><div className="mt-4"><Button variant="outline" onClick={() => navigate('/')}>Back to catalog</Button></div></div>;
   }
 
   if (!data) {
-    return <div className="mx-auto max-w-3xl py-8"><Alert severity="error">Product not found.</Alert><div className="mt-4"><Button variant="outline" onClick={() => navigate('/')}>Back to catalog</Button></div></div>;
+    return <div className="mx-auto max-w-3xl py-8"><EmptyState title="Product not found">This product may have been removed or is no longer available.</EmptyState><div className="mt-4"><Button variant="outline" onClick={() => navigate('/')}>Back to catalog</Button></div></div>;
   }
 
   if (!available) {
-    return <div className="mx-auto max-w-3xl py-8"><Alert severity="warning">This product is currently unavailable.</Alert><div className="mt-4"><Button variant="outline" onClick={() => navigate('/')}>Back to catalog</Button></div></div>;
+    return <div className="mx-auto max-w-3xl py-8"><EmptyState title="Product unavailable">This product is currently unavailable.</EmptyState><div className="mt-4"><Button variant="outline" onClick={() => navigate('/')}>Back to catalog</Button></div></div>;
   }
 
   return (

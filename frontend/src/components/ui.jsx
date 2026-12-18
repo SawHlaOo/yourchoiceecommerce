@@ -29,6 +29,43 @@ export function Spinner({ label = 'Loading', className = '' }) {
   return <span className={`inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-r-transparent ${className}`} role="status" aria-label={label} />;
 }
 
+export function LoadingButton({ children, loading = false, loadingText = 'Loading...', disabled = false, ...props }) {
+  return (
+    <Button disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+      <span className="grid items-center justify-items-center whitespace-nowrap">
+        <span className={`col-start-1 row-start-1 ${loading ? 'invisible' : ''}`}>{children}</span>
+        <span className={`col-start-1 row-start-1 inline-flex items-center gap-2 ${loading ? '' : 'invisible'}`}><Spinner label={loadingText} className="h-4 w-4" />{loadingText}</span>
+      </span>
+    </Button>
+  );
+}
+
+export function SkeletonLoader({ className = '', lines = 1 }) {
+  return (
+    <div className={`animate-pulse space-y-3 ${className}`} aria-hidden="true">
+      {Array.from({ length: lines }, (_, index) => <div key={index} className={`h-4 rounded-lg bg-slate-200 dark:bg-slate-700 ${index === lines - 1 && lines > 1 ? 'w-2/3' : 'w-full'}`} />)}
+    </div>
+  );
+}
+
+export function ProductGridSkeleton({ count = 6 }) {
+  return (
+    <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3" aria-label="Loading products" role="status">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="animate-pulse overflow-hidden rounded-3xl border bg-white p-3 dark:bg-slate-900">
+          <div className="h-44 rounded-2xl bg-slate-200 dark:bg-slate-700 sm:h-64" />
+          <div className="space-y-3 p-2 pt-4">
+            <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="h-10 rounded-xl bg-slate-200 dark:bg-slate-700" />
+          </div>
+        </div>
+      ))}
+      <span className="sr-only">Loading products</span>
+    </div>
+  );
+}
+
 export function Alert({ children, severity = 'info', className = '' }) {
   const colors = {
     info: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200',
@@ -37,6 +74,25 @@ export function Alert({ children, severity = 'info', className = '' }) {
     success: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200',
   };
   return <div role={severity === 'error' ? 'alert' : undefined} className={`rounded-xl border px-4 py-3 text-sm ${colors[severity]} ${className}`}>{children}</div>;
+}
+
+export function EmptyState({ title = 'Nothing here yet', children, action, className = '' }) {
+  return (
+    <div className={`rounded-2xl border border-dashed px-5 py-10 text-center ${className}`}>
+      <h3 className="font-bold">{title}</h3>
+      {children ? <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">{children}</p> : null}
+      {action ? <div className="mt-4">{action}</div> : null}
+    </div>
+  );
+}
+
+export function ErrorState({ message = 'Something went wrong. Please try again.', onRetry, className = '' }) {
+  return (
+    <div className={`rounded-2xl border border-red-200 bg-red-50 px-5 py-8 text-center text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200 ${className}`} role="alert">
+      <p>{message}</p>
+      {onRetry ? <Button variant="outline" className="mt-4" onClick={onRetry}>Try again</Button> : null}
+    </div>
+  );
 }
 
 export function Button({ children, variant = 'primary', className = '', as: Component = 'button', ...props }) {
@@ -79,5 +135,18 @@ export function Modal({ open, onClose, title, children, actions }) {
         {actions ? <div className="mt-6 flex justify-end gap-3">{actions}</div> : null}
       </section>
     </div>
+  );
+}
+
+export function ConfirmationDialog({ open, onClose, title, children, onConfirm, confirmText = 'Confirm', loadingText = 'Deleting...', variant = 'danger', isLoading = false }) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      actions={<><Button variant="ghost" disabled={isLoading} onClick={onClose}>Cancel</Button><LoadingButton variant={variant} loading={isLoading} loadingText={loadingText} onClick={onConfirm}>{confirmText}</LoadingButton></>}
+    >
+      <p className="text-sm text-slate-600 dark:text-slate-300">{children}</p>
+    </Modal>
   );
 }

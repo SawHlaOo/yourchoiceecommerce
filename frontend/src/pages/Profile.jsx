@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { authApi } from '../api/authApi';
-import { Alert, Card, Icon, Spinner } from '../components/ui';
+import { Card, EmptyState, ErrorState, Icon, SkeletonLoader } from '../components/ui';
 
 export default function Profile() {
-  const [user, setUser] = useState(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(true);
-  useEffect(() => { authApi.verify().then((response) => setUser(response.user ?? response)).catch((err) => setError(err.message || 'Unable to load profile')).finally(() => setLoading(false)); }, []);
-  if (loading) return <div className="flex justify-center py-16"><Spinner /></div>;
+  const { data: user, isLoading, error, refetch } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
+      const response = await authApi.verify();
+      return response.user ?? response;
+    },
+  });
+  if (isLoading) return <div className="mx-auto max-w-2xl py-8"><Card className="p-6 sm:p-9"><div className="flex items-center gap-5"><div className="h-24 w-24 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-700" /><div className="flex-1"><SkeletonLoader lines={3} /></div></div></Card></div>;
+  if (error) return <div className="mx-auto max-w-2xl py-8"><ErrorState message={error.message || 'Unable to load profile.'} onRetry={() => refetch()} /></div>;
+  if (!user) return <div className="mx-auto max-w-2xl py-8"><EmptyState title="Profile unavailable">We couldn’t find your account information.</EmptyState></div>;
   return <div className="mx-auto max-w-2xl py-4 sm:py-8"><Card className="p-6 sm:p-9"><div className="flex flex-col items-center gap-5 sm:flex-row">
     <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-blue-600 text-3xl font-bold text-white shadow-lg shadow-blue-600/20"><Icon name="user" size={34} /></div>
     <div><h1 className="text-3xl font-bold">{user?.name || 'Your profile'}</h1><p className="text-slate-500">{user?.email || user?.username}</p><p className="mt-1">{user?.role || 'USER'}</p></div>
-  </div>{error ? <Alert severity="error" className="mt-6">{error}</Alert> : null}</Card></div>;
+  </div></Card></div>;
 }

@@ -50,6 +50,11 @@
   }
 }
 
+@keyframes loading-bar {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
 @media (max-width: 480px) {
   body {
     font-size: 15px;
