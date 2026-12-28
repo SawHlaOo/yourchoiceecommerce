@@ -24,6 +24,7 @@ export default function AppProvider() {
       return null;
     }
   });
+  const [authLoading, setAuthLoading] = useState(() => Boolean(typeof window !== 'undefined' && localStorage.getItem('token')));
 
   const setMode = useCallback((nextMode) => {
     const resolvedMode = typeof nextMode === 'function' ? nextMode(mode) : nextMode;
@@ -36,6 +37,7 @@ export default function AppProvider() {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     if (!token) {
       setUser(null);
+      setAuthLoading(false);
       return;
     }
 
@@ -55,6 +57,8 @@ export default function AppProvider() {
       } else {
         window.dispatchEvent(new CustomEvent('digitalshop:toast', { detail: { message: error?.message || 'Unable to verify your session right now.', type: 'error' } }));
       }
+    } finally {
+      setAuthLoading(false);
     }
   }, []);
 
@@ -100,7 +104,7 @@ export default function AppProvider() {
   }, [syncUser]);
 
   return (
-    <AppContext.Provider value={{ mode, setMode, openDrawer, setOpenDrawer, user, setUser, syncUser }}>
+    <AppContext.Provider value={{ mode, setMode, openDrawer, setOpenDrawer, user, setUser, authLoading, syncUser }}>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <NetworkStatusIndicator />
