@@ -70,9 +70,41 @@ model ProductCard{
   orders Order[]
   cartItems CartItem[]
   wishlistItems WishlistItem[]
+  hairstyleProducts HairstyleProduct[]
 
   @@index([createdAt])
   @@index([sectionId])
+}
+
+model Hairstyle {
+  id Int @id @default(autoincrement())
+  name String
+  slug String @unique
+  imageUrl String
+  imageAlt String
+  caption String?
+  category String?
+  tags String[] @default([])
+  isPublished Boolean @default(false)
+  isFeatured Boolean @default(false)
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  products HairstyleProduct[]
+
+  @@index([isPublished, isFeatured, sortOrder])
+  @@index([category])
+}
+
+model HairstyleProduct {
+  hairstyleId Int
+  productId Int
+  sortOrder Int @default(0)
+  hairstyle Hairstyle @relation(fields: [hairstyleId], references: [id], onDelete: Cascade)
+  product ProductCard @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([hairstyleId, productId])
+  @@index([productId])
 }
 
 model CartItem {

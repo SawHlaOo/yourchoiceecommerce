@@ -6,6 +6,7 @@ import { productApi } from '../api/productApi';
 import { authApi } from '../api/authApi';
 import { useToast } from '../components/toastContext';
 import { Button, Card, ConfirmationDialog, EmptyState, ErrorState, Field, LoadingButton, Modal, Spinner } from '../components/ui';
+import HairstyleManager from '../components/HairstyleManager';
 
 const PRODUCT_BADGES = [{ value: '', label: 'No category' }, { value: 'Popular', label: 'Popular' }, { value: 'New arrivals', label: 'New arrivals' }, { value: 'Promotions', label: 'Promotions' }];
 const emptyCardDraft = { name: '', description: '', image: '', price: '', originalPrice: '', brand: '', categories: [], slug: '', badge: '', stock: 0, isActive: true };
@@ -324,6 +325,8 @@ export default function Admin() {
                 </Card>
               ))}</div>}
       </section>
+
+      <HairstyleManager />
 
       <section className="mb-10">
         <h2 className="text-2xl font-bold">Feature flags</h2>

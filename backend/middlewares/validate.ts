@@ -21,7 +21,9 @@ export function validateQuery(schema: z.ZodType): RequestHandler {
       const issues = (result.error as ZodError).format();
       return res.status(400).json({ success: false, error: "Validation failed", details: issues });
     }
-    req.query = result.data as any;
+    // In Express 5 `req.query` is a read-only getter. Keep sanitized query
+    // values in locals so handlers can opt into them without mutating request.
+    res.locals.validatedQuery = result.data;
     return next();
   };
 }

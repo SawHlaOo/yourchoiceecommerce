@@ -1,0 +1,13 @@
+import express from "express";
+import { z } from "zod";
+import { auth } from "../middlewares/auth.js";
+import { requireAdmin } from "../middlewares/authorization.js";
+import { validateBody, validateParams, validateQuery } from "../middlewares/validate.js";
+import { hairstylesController } from "../controllers/hairstylesController.js";
+export const router = express.Router();
+const idParams = z.object({ id: z.coerce.number().int().positive() });
+router.get("/hairstyles", validateQuery(hairstylesController.schemas.hairstyleQuerySchema), hairstylesController.list);
+router.get("/admin/hairstyles", auth, requireAdmin, hairstylesController.listAdmin);
+router.post("/admin/hairstyles", auth, requireAdmin, validateBody(hairstylesController.schemas.createHairstyleSchema), hairstylesController.create);
+router.patch("/admin/hairstyles/:id", auth, requireAdmin, validateParams(idParams), validateBody(hairstylesController.schemas.updateHairstyleSchema), hairstylesController.update);
+router.delete("/admin/hairstyles/:id", auth, requireAdmin, validateParams(idParams), hairstylesController.delete);

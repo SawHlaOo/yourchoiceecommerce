@@ -13,6 +13,8 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Register = lazy(() => import('./pages/Register'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const WishlistAccess = lazy(() => import('./pages/WishlistAccess'));
+const Hairstyles = lazy(() => import('./pages/Hairstyles'));
+const Cart = lazy(() => import('./pages/Cart'));
 
 function page(Component, key) {
   return (
@@ -39,6 +41,8 @@ const router = createBrowserRouter([
       { path: 'wishlist-access', element: page(WishlistAccess) },
       { path: 'products/:id', element: page(ProductCardDetail) },
       { path: 'product-card/:id', element: page(ProductCardDetail) },
+      { path: 'hairstyles', element: page(Hairstyles) },
+      { path: 'cart', element: <ProtectedRoute />, children: [{ index: true, element: page(Cart) }] },
       {
         element: <ProtectedRoute />,
         children: [
