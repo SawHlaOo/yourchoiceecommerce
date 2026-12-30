@@ -29,7 +29,7 @@ export default function ProductCard({ item, isFavorite = false, isFavoriteLoadin
         {item?.brand ? <p className="hidden text-sm font-medium text-slate-500 dark:text-slate-400 sm:block">{item.brand}</p> : null}
         <div className="flex flex-wrap items-baseline gap-2">
           <strong className="text-base font-black sm:text-xl">MMK {Number(item?.price ?? 0).toFixed(2)}</strong>
-          {item?.originalPrice > item?.price ? <del className="text-[10px] text-slate-500 sm:text-sm">${Number(item.originalPrice).toFixed(2)}</del> : null}
+          {item?.originalPrice > item?.price ? <del className="text-[10px] text-slate-500 sm:text-sm">MMK{Number(item.originalPrice).toFixed(2)}</del> : null}
           {item?.discount ? <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">-{item.discount}%</span> : null}
         </div>
         <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-1 text-[10px] font-bold sm:text-xs ${hasStock ? (lowStock ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-200' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200') : 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-200'}`}>
