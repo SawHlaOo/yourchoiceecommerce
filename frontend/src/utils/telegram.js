@@ -1,4 +1,5 @@
 const TELEGRAM_URL = import.meta.env.VITE_TELEGRAM_URL?.trim() || 'https://t.me/';
+export const TELEGRAM_GROUP_URL = import.meta.env.VITE_TELEGRAM_GROUP_URL?.trim() || 'https://t.me/';
 
 export function getTelegramProductUrl(productId) {
   if (productId === undefined || productId === null) return TELEGRAM_URL;

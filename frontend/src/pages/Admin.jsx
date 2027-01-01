@@ -113,6 +113,7 @@ export default function Admin() {
 
   const flagsQuery = useQuery({ queryKey: ['feature-flags-admin'], queryFn: featureFlagApi.list, select: (response) => response?.data ?? [] });
   const productsQuery = useQuery({ queryKey: ['admin-products'], queryFn: productApi.listAdminProducts, select: (response) => response?.data ?? [] });
+  const usersQuery = useQuery({ queryKey: ['admin-users'], queryFn: authApi.listUsers, select: (response) => response?.users ?? [] });
   const invalidateFlags = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['feature-flags-admin'] }),
@@ -126,6 +127,18 @@ export default function Admin() {
     ]);
   };
   const showError = (error, fallback) => toast(error?.message || fallback, { type: 'error' });
+  const copyUsernames = async (username) => {
+    const usernames = username
+      ? [`@${username}`]
+      : (usersQuery.data || []).map((user) => `@${user.username}`);
+    if (!usernames.length) return;
+    try {
+      await navigator.clipboard.writeText(usernames.join('\n'));
+      toast(username ? 'Telegram username copied.' : 'All Telegram usernames copied.', { type: 'success' });
+    } catch (error) {
+      showError(error, 'Unable to copy Telegram usernames. Check clipboard permissions.');
+    }
+  };
 
   const createMutation = useMutation({
     mutationFn: featureFlagApi.create,
@@ -154,7 +167,8 @@ export default function Admin() {
   });
   const deleteUserMutation = useMutation({
     mutationFn: (id) => authApi.deleteUser(id),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setConfirmation(null);
       setUserDeleteId('');
       toast('User deleted successfully.', { type: 'success' });
@@ -344,6 +358,22 @@ export default function Admin() {
                   </div>
                 </Card>
               ))}</div>}
+      </section>
+
+      <section className="mb-10">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div><h2 className="text-2xl font-bold">Registered Telegram usernames</h2><p className="mt-1 text-sm text-slate-500">Copy usernames to manage group invitations. These handles are self-reported and membership is not verified.</p></div>
+          <Button variant="outline" disabled={!usersQuery.data?.length} onClick={() => copyUsernames()}>Copy all usernames</Button>
+        </div>
+        {usersQuery.isLoading ? <Card className="h-24 animate-pulse bg-slate-100 dark:bg-slate-800" role="status" aria-label="Loading registered users" />
+          : usersQuery.isError ? <ErrorState message={usersQuery.error.message} onRetry={() => usersQuery.refetch()} />
+            : !usersQuery.data.length ? <EmptyState title="No registered customers yet">Registered Telegram usernames will appear here.</EmptyState>
+              : <Card className="divide-y divide-slate-200 p-2 dark:divide-slate-700">{usersQuery.data.map((user) => (
+                <div key={user.id} className="flex items-center justify-between gap-3 px-3 py-3">
+                  <div className="min-w-0"><p className="truncate font-semibold">{user.name}</p><p className="truncate text-sm text-slate-500">@{user.username}</p></div>
+                  <Button variant="outline" className="shrink-0 px-3 py-1.5" onClick={() => copyUsernames(user.username)}>Copy</Button>
+                </div>
+              ))}</Card>}
       </section>
 
       <section className="rounded-2xl border p-5">

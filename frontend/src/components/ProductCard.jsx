@@ -20,7 +20,7 @@ export default function ProductCard({ item, isFavorite = false, isFavoriteLoadin
 
   return (
     <article className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_12px_35px_-22px_rgba(15,23,42,.6)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_45px_-24px_rgba(15,23,42,.55)] active:scale-[.98] dark:border-slate-700 dark:bg-slate-900">
-      <div className="relative overflow-hidden bg-slate-100 p-2 dark:bg-slate-800/80 sm:p-3">
+      <div className="relative overflow-hidden bg-slate-100 p-2 dark:bg-slate-800/80 sm:p-3 54" >
         <img className="h-44 w-full rounded-2xl object-contain transition duration-500 group-hover:scale-[1.03] sm:h-64" loading="lazy" src={image} alt={title} />
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-4 sm:gap-3 sm:p-5">

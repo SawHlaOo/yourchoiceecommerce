@@ -6,7 +6,7 @@ const API_VERSION = '/api/v1';
 
 function getRequestErrorMessage(status) {
   if (status === 400) return 'Please check the information you entered and try again.';
-  if (status === 401) return 'Your username and password may be incorrect, or your session may have expired.';
+  if (status === 401) return 'Your Telegram username may be incorrect, or your session may have expired.';
   if (status === 403) return 'You do not have permission to do that.';
   if (status === 404) return 'This information is no longer available.';
   if (status === 409) return 'This request conflicts with existing information. Please review and try again.';

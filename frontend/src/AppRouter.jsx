@@ -6,6 +6,7 @@ import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/ProtectedRoute';
 
 const Admin = lazy(() => import('./pages/Admin'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/Login'));
 const ProductCardDetail = lazy(() => import('./pages/ProductCardDetail'));
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomeRoute /> },
       { path: 'login', element: page(Login) },
+      { path: 'admin/login', element: page(AdminLogin) },
       { path: 'register', element: page(Register) },
       { path: 'wishlist-access', element: page(WishlistAccess) },
       { path: 'products/:id', element: page(ProductCardDetail) },

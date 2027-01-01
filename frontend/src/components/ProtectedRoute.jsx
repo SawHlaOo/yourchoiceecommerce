@@ -16,11 +16,11 @@ export default function ProtectedRoute({ requiredRole = null }) {
   }
 
   if (!token) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to={location.pathname.startsWith('/admin') ? '/admin/login' : '/login'} replace state={{ from: location }} />;
   }
 
   if (requiredRole && user?.role !== requiredRole) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={requiredRole === 'ADMIN' ? '/admin/login' : '/'} replace state={{ from: location }} />;
   }
 
   return <Outlet />;
