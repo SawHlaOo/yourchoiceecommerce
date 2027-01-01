@@ -3,24 +3,35 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { usersRepository } from "../repositories/usersRepository.js";
 
-const sanitizeUser = (user: Record<string, unknown>) => {
-  const { password, ...rest } = user;
-  return rest;
-};
-
-const isArgon2Hash = (hash: string) => typeof hash === "string" && hash.startsWith("$argon2id$");
-
-const verifyPassword = async (candidate: string, storedHash: string) => {
-  if (isArgon2Hash(storedHash)) {
-    if (candidate === storedHash) {
-      return true;
-    }
-
-    return await argon2.verify(storedHash, candidate);
+const verifyAdminPassword = async (password: string, hash: string) => {
+  if (hash.startsWith("$argon2id$")) {
+    return await argon2.verify(hash, password);
   }
 
-  return await bcrypt.compare(candidate, storedHash);
+  return await bcrypt.compare(password, hash);
 };
+
+const publicUser = (user: {
+  id: number;
+  name: string;
+  username: string;
+  email: string | null;
+  bio: string | null;
+  avatar: string | null;
+  role: string;
+  createdAt: Date;
+  updatedAt: Date;
+}) => ({
+  id: user.id,
+  name: user.name,
+  username: user.username,
+  email: user.email,
+  bio: user.bio,
+  avatar: user.avatar,
+  role: user.role,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
 
 export const usersService = {
   async verify(id: number) {
@@ -29,32 +40,46 @@ export const usersService = {
       return null;
     }
 
-    return sanitizeUser(user as Record<string, unknown>);
+    return publicUser(user);
   },
 
-  async login(input: { username: string; password: string }) {
-    const user = await usersRepository.findByIdentifier(input.username);
+  async login(input: { username: string }) {
+    const user = await usersRepository.findByUsername(input.username);
 
-    if (user && (await verifyPassword(input.password, user.password))) {
-      const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET as string, { expiresIn: "7d" });
-      return {
-        user: sanitizeUser(user as Record<string, unknown>),
-        token,
-      };
+    if (!user || user.role !== "USER") {
+      return null;
     }
 
-    return null;
+    const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET as string, { expiresIn: "7d" });
+    return {
+      user: publicUser(user),
+      token,
+    };
+  },
+
+  async adminLogin(input: { username: string; password: string }) {
+    const user = await usersRepository.findByUsername(input.username);
+    if (!user || user.role !== "ADMIN" || !user.password) {
+      return null;
+    }
+
+    if (!(await verifyAdminPassword(input.password, user.password))) {
+      return null;
+    }
+
+    const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET as string, { expiresIn: "7d" });
+    return {
+      user: publicUser(user),
+      token,
+    };
   },
 
   async register(input: {
     name: string;
     username: string;
-    email: string;
-    password: string;
-    bio?: string;
-    role: "USER" | "ADMIN";
+    role: "USER";
   }) {
-    const existing = await usersRepository.findByUsernameOrEmail(input.username, input.email);
+    const existing = await usersRepository.findByUsername(input.username);
     if (existing) {
       return null;
     }
@@ -62,18 +87,18 @@ export const usersService = {
     const user = await usersRepository.create({
       name: input.name,
       username: input.username,
-      email: input.email,
-      bio: input.bio,
       role: input.role,
-      password: await bcrypt.hash(input.password, 10),
     });
 
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET as string, { expiresIn: "7d" });
-
     return {
-      user: sanitizeUser(user as Record<string, unknown>),
+      user: publicUser(user),
       token,
     };
+  },
+
+  async listRegisteredUsers() {
+    return await usersRepository.findRegisteredUsers();
   },
 
   async deleteUser(id: number) {

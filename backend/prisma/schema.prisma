@@ -11,10 +11,10 @@ model User{
   id Int @id @default(autoincrement())
   name String
   username String @unique
-  password String
+  password String?
   bio String?
 
-  email String @unique
+  email String? @unique
   avatar String?
   role Role @default(USER)
 

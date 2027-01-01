@@ -59,21 +59,25 @@ const openApiDocument = {
       },
       LoginRequest: {
         type: "object",
+        required: ["username"],
+        properties: {
+          username: { type: "string", minLength: 1, maxLength: 33, description: "Telegram username only. This does not verify Telegram account ownership." },
+        },
+      },
+      AdminLoginRequest: {
+        type: "object",
         required: ["username", "password"],
         properties: {
-          username: { type: "string", minLength: 1 },
-          password: { type: "string", minLength: 1 },
+          username: { type: "string", minLength: 1, maxLength: 33 },
+          password: { type: "string", minLength: 1, maxLength: 72 },
         },
       },
       RegistrationRequest: {
         type: "object",
-        required: ["name", "username", "email", "password"],
+        required: ["name", "username"],
         properties: {
           name: { type: "string", minLength: 1 },
-          username: { type: "string", minLength: 3 },
-          email: { type: "string", format: "email" },
-          password: { type: "string", minLength: 6 },
-          bio: { type: "string" },
+          username: { type: "string", minLength: 5, maxLength: 33, description: "Telegram username (5-32 characters), with or without a leading @." },
           role: { type: "string", enum: ["USER"], default: "USER" },
         },
       },
@@ -113,7 +117,7 @@ const openApiDocument = {
           id: { type: "integer" },
           name: { type: "string" },
           username: { type: "string" },
-          email: { type: "string" },
+          email: { type: "string", nullable: true },
           bio: { type: "string", nullable: true },
           avatar: { type: "string", nullable: true },
           role: { type: "string", enum: ["USER", "ADMIN", "SELLER"] },
@@ -186,18 +190,34 @@ const openApiDocument = {
     },
     "/login": {
       post: {
-        summary: "Authenticate a user",
+        summary: "Sign in a customer without a password",
         requestBody: {
           required: true,
           content: {
             "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  username: { type: "string" },
-                  password: { type: "string" },
+              schema: { $ref: "#/components/schemas/LoginRequest" },
+            },
+          },
+          "/admin/login": {
+            post: {
+              summary: "Sign in an administrator",
+              requestBody: {
+                required: true,
+                content: {
+                  "application/json": {
+                    schema: { $ref: "#/components/schemas/AdminLoginRequest" },
+                  },
                 },
-                required: ["username", "password"],
+              },
+              responses: {
+                200: {
+                  description: "Authenticated administrator and token",
+                  content: { "application/json": { schema: { $ref: "#/components/schemas/AuthResponse" } } },
+                },
+                401: {
+                  description: "Invalid admin username or password",
+                  content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+                },
               },
             },
           },
@@ -241,29 +261,41 @@ const openApiDocument = {
             content: { "application/json": { schema: { $ref: "#/components/schemas/AuthResponse" } } },
           },
           400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
-          409: { description: "Username or email already exists", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
+          409: { description: "Telegram username already exists", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
         },
       },
     },
     "/users": {
+      get: {
+        summary: "List registered customer usernames",
+        description: "Admin-only. Returns customer names and Telegram usernames for group management.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: {
+            description: "Registered customers",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean" },
+                    users: { type: "array", items: { $ref: "#/components/schemas/User" } },
+                  },
+                },
+              },
+            },
+          },
+          403: { description: "Admin access required" },
+          401: { description: "Unauthorized" },
+        },
+      },
       post: {
         summary: "Register a new user",
         requestBody: {
           required: true,
           content: {
             "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  name: { type: "string" },
-                  username: { type: "string" },
-                  email: { type: "string", format: "email" },
-                  password: { type: "string" },
-                  bio: { type: "string" },
-                  role: { type: "string", enum: ["USER", "ADMIN"] },
-                },
-                required: ["name", "username", "email", "password"],
-              },
+              schema: { $ref: "#/components/schemas/RegistrationRequest" },
             },
           },
         },
@@ -278,6 +310,14 @@ const openApiDocument = {
           },
           400: {
             description: "Validation error",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ErrorResponse" },
+              },
+            },
+          },
+          409: {
+            description: "Telegram username already exists",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/ErrorResponse" },

@@ -1,5 +1,4 @@
 import { prisma, Prisma } from "../lib/prisma.js";
-import bcrypt from "bcrypt";
 
 async function main() {
   console.log("Seeding users...");
@@ -7,14 +6,12 @@ async function main() {
     {
       name: "Demo User",
       username: "demo",
-      email: "demo@example.com",
       role: "USER",
-      password: await bcrypt.hash("demo123", 10),
     }
   ];
 
   for (const user of users) {
-    const existing = await prisma.user.findFirst({ where: { OR: [{ username: user.username }, { email: user.email }] } });
+    const existing = await prisma.user.findFirst({ where: { username: user.username } });
     if (!existing) {
       await prisma.user.create({ data: user });
     }
